@@ -7,7 +7,7 @@
 GeoPres compresses high-dimensional text embeddings with a **single linear map**
 that is trained to keep pairwise Euclidean distances. It is *post-hoc*: the
 embedding model stays frozen, and at inference time the whole "reduction" is one
-matrix multiply. The method is described in our [**EACL paper: "On Post-Hoc Dimensionality Reduction of Text Embeddings"**](https://openreview.net/forum?id=vAWo3CIzqp).
+matrix multiply. The method is described in our [**EACL paper: "On Post-Hoc Dimensionality Reduction of Text Embeddings"**](https://arxiv.org/abs/2612.29450v1).
 
 This repository features three parts:
 
@@ -318,7 +318,8 @@ uv run pytest            # fast, CPU-only, no downloads
   booktitle = {Proceedings of the 2027 Conference of the European Chapter of the
                Association for Computational Linguistics (EACL 2027)},
   year      = {2027},
-  url       = {https://openreview.net/forum?id=vAWo3CIzqp}
+  note      = {to appear},
+  url       = {https://arxiv.org/abs/2612.29450v1}
 }
 ```
 
