@@ -136,8 +136,21 @@ reduced = projection.project(vectors)               # (1000, 32)
 If you would rather not depend on `geopres` at inference time, the matrix is
 just `projection.weight`: one `vectors @ weight.T`.
 
-Trained projections released with the paper live under
+Pre-trained projections are available for the following embedding models:
+
+[mDenseOn](https://huggingface.co/lightonai/mDenseOn),
+[mGTE](https://huggingface.co/Alibaba-NLP/gte-multilingual-base),
+[Harrier-270M](https://huggingface.co/microsoft/harrier-oss-v1-270m),
+[Harrier-0.6B](https://huggingface.co/microsoft/harrier-oss-v1-0.6b),
+[EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-2),
+[MPNet](https://huggingface.co/sentence-transformers/all-mpnet-base-v2),
+[Jina-v2-small](https://huggingface.co/jinaai/jina-embeddings-v2-small-en),
+and [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B).
+
+Trained projections live under the following collection:
 [huggingface.co/kkalyfo/geopres-projections](https://huggingface.co/collections/kkalyfo/geopres-projections).
+
+If you want to contribute with new geopres projections, please make a pull request with the files to extend the list.
 
 ### API summary
 
