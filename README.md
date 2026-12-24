@@ -196,7 +196,7 @@ uv run geopres-train \
     --backbone_model jinaai/jina-embeddings-v2-small-en \
     --source_dim 512 --target_dim 32 \
     --train_batch_size 20000 --val_batch_size 20000 \
-    --positional_loss_factor 1 --weighted_loss
+    --positional_loss_factor 1
 
 # 3) evaluate on MTEB (this is also run automatically at the end of step 2)
 uv run geopres-eval --backbone_model jinaai/jina-embeddings-v2-small-en --source_dim 512 --target_dim 32

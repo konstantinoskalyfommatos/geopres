@@ -41,13 +41,6 @@ def test_positional_loss_is_symmetric(batch):
     )
 
 
-def test_weighted_loss_puts_more_weight_on_close_pairs():
-    close = torch.randn(30, 8) * 0.01
-    plain = compute_positional_loss(close * 2, close, weighted=False)
-    weighted = compute_positional_loss(close * 2, close, weighted=True)
-    assert weighted > plain
-
-
 def test_geopres_loss_default_is_positional(batch):
     projection = torch.nn.Linear(12, 4, bias=False)
     reduced = projection(batch)

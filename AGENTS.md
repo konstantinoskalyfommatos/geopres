@@ -59,7 +59,7 @@ rely on `PYTHONPATH` or bare imports (`from config import ...`).
    Encodes in chunks every `--encode_every` (default 100k), skips existing
    chunks, then concatenates and deletes them.
 2. **Train**:
-   `geopres-train --backbone_model ... --source_dim 512 --target_dim 32 --train_batch_size 20000 --val_batch_size 20000 --positional_loss_factor 1 --weighted_loss`.
+   `geopres-train --backbone_model ... --source_dim 512 --target_dim 32 --train_batch_size 20000 --val_batch_size 20000 --positional_loss_factor 1`.
    Defaults: AdamW lr=1e-2, weight decay 0.1, 10 epochs, early stopping
    patience 3, linear schedule with 0.1 warmup. `--spearman` swaps in the
    Spearman loss, `--positional_loss_factor < 1` mixes in the angular loss,

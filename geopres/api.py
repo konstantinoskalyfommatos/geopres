@@ -435,7 +435,6 @@ class GeoPres:
             "weight_decay": weight_decay,
             "warmup_ratio": warmup_ratio,
             "positional_loss_factor": 1.0,
-            "weighted_loss": False,
             "spearman": False,
             "seed": seed,
             "num_train_embeddings": int(len(train)),
