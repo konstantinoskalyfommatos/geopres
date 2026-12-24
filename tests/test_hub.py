@@ -34,7 +34,7 @@ def test_model_card_mentions_backbone_and_dim(fitted_model):
     assert "GeoPres.from_pretrained(\"kkalyfo/geopres-test\")" in card
     assert "Projection.from_pretrained(\"kkalyfo/geopres-test\")" in card
     assert "https://huggingface.co/sentence-transformers/all-mpnet-base-v2" in card
-    assert "https://openreview.net/forum?id=vAWo3CIzqp" in card
+    assert "https://arxiv.org/abs/2612.29450" in card
     assert "https://github.com/konstantinoskalyfommatos/geopres" in card
     assert "https://pypi.org/project/geopres/" in card
 

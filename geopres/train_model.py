@@ -53,7 +53,6 @@ def train_model(
     lr_scheduler_type: str = "linear",
     warmup_ratio: float = 0.0,
     resume_from_checkpoint: str = None,
-    weighted_loss: bool = False,
     eval_after_training: bool = False,
     skip_sts: bool = False,
     skip_retrieval: bool = False,
@@ -107,7 +106,6 @@ def train_model(
         spearman=spearman,
         spearman_local_or_global=spearman_local_or_global,
         positional_loss_factor=positional_loss_factor,
-        weighted_loss=weighted_loss,
         optimizers=(optimizer, None),
         callbacks=[
             EarlyStoppingCallback(
@@ -220,7 +218,6 @@ def main():
                        help="Weight decay for optimizer")
     parser.add_argument("--warmup_ratio", type=float, default=0.1,
                        help="Warmup ratio for learning rate scheduler")
-    parser.add_argument("--weighted_loss", action="store_true")
     parser.add_argument("--spearman", action="store_true", help="Differentiable Spearman correlation loss")
     parser.add_argument("--spearman_local_or_global", type=str, default="local", choices=["local", "global"], help="Whether to compute Spearman loss using local (only pairs in the same batch) or global (all pairs in the dataset) similarities")
 
@@ -350,7 +347,6 @@ def main():
             if last_checkpoint is not None
             else None
         ),
-        weighted_loss=args.weighted_loss,
         eval_after_training=not args.skip_eval_after_training,
         skip_sts=args.skip_sts,
         skip_retrieval=args.skip_retrieval,

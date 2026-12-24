@@ -70,7 +70,6 @@ class GeoPresTrainer(Trainer):
         spearman: bool = False,
         spearman_local_or_global: str = "local",
         positional_loss_factor: float = 1.0,
-        weighted_loss: bool = False,
         **kwargs,
     ):
         if kwargs.get("args") is None:
@@ -99,7 +98,6 @@ class GeoPresTrainer(Trainer):
         self.positional_loss_factor = positional_loss_factor
         self.spearman = spearman
         self.spearman_local_or_global = spearman_local_or_global
-        self.weighted_loss = weighted_loss
 
     def compute_loss(self, model, inputs, *args, **kwargs) -> torch.Tensor:
         """Distance preservation loss between projected and original embeddings."""
@@ -109,7 +107,6 @@ class GeoPresTrainer(Trainer):
             low_dim_embeddings=low_dim_embeddings,
             high_dim_embeddings=high_dim_embeddings,
             positional_loss_factor=self.positional_loss_factor,
-            weighted=self.weighted_loss,
             spearman=self.spearman,
             spearman_local_or_global=self.spearman_local_or_global,
             training=True,
@@ -142,7 +139,6 @@ class GeoPresTrainer(Trainer):
                 low_dim_embeddings=low_dim_embeddings,
                 high_dim_embeddings=high_dim_embeddings,
                 positional_loss_factor=self.positional_loss_factor,
-                weighted=self.weighted_loss,
                 spearman=self.spearman,
                 spearman_local_or_global=self.spearman_local_or_global,
                 training=False,

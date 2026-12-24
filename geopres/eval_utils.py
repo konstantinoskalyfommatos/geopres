@@ -125,7 +125,6 @@ def eval_intrinsic(
         low_dim_embeddings[:spearman_test_batch_size], 
         high_dim_embeddings[:spearman_test_batch_size], 
         training=False,
-        weighted=False,
         local_or_global=spearman_local_or_global
     )
     results["spearman_loss"] = spearman_loss.item()
@@ -133,14 +132,12 @@ def eval_intrinsic(
     angular_loss = compute_angular_loss(
         low_dim_embeddings=low_dim_embeddings,
         high_dim_embeddings=high_dim_embeddings,
-        weighted=False
     )
     results["angular_loss"] = angular_loss.item()
 
     positional_loss = compute_positional_loss(
         low_dim_embeddings=low_dim_embeddings,
         high_dim_embeddings=high_dim_embeddings,
-        weighted=False
     )
     results["positional_loss"] = positional_loss.item()
 

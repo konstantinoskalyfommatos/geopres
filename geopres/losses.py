@@ -17,15 +17,10 @@ import torch
 def compute_positional_loss(
     low_dim_embeddings: torch.Tensor,
     high_dim_embeddings: torch.Tensor,
-    weighted: bool = False,
-    eps: float = 1e-8,
 ) -> torch.Tensor:
     """Pairwise Euclidean distance preservation loss (the main GeoPres loss).
 
-    L = (1 / n) * sum_{i<j} w_ij * (d_low(x_i, x_j) - d_high(x_i, x_j))^2
-
-    With ``weighted=False`` all pairs get weight 1. With ``weighted=True``
-    close pairs get more weight, w_ij = 1 / (d_high(x_i, x_j) + eps).
+    L = (1 / n) * sum_{i<j} (d_low(x_i, x_j) - d_high(x_i, x_j))^2
     """
     low_dim_dist = torch.cdist(low_dim_embeddings, low_dim_embeddings, p=2)
     high_dim_dist = torch.cdist(high_dim_embeddings, high_dim_embeddings, p=2)
@@ -38,20 +33,12 @@ def compute_positional_loss(
     low_d = low_dim_dist[triu_indices[0], triu_indices[1]]
     high_d = high_dim_dist[triu_indices[0], triu_indices[1]]
 
-    if not weighted:
-        loss = (low_d - high_d).pow(2).mean()
-    else:
-        weights = 1.0 / (high_d + eps)
-        loss = (weights * (low_d - high_d).pow(2)).mean()
-
-    return loss
+    return (low_d - high_d).pow(2).mean()
 
 
 def compute_angular_loss(
     low_dim_embeddings: torch.Tensor,
     high_dim_embeddings: torch.Tensor,
-    weighted: bool = False,
-    eps: float = 1e-8,
 ) -> torch.Tensor:
     """Pairwise cosine similarity preservation loss."""
     low_dim_embeddings = torch.nn.functional.normalize(low_dim_embeddings, p=2, dim=1)
@@ -66,11 +53,7 @@ def compute_angular_loss(
     low_dim_sim_upper = low_dim_sim[triu_indices[0], triu_indices[1]]
     high_dim_sim_upper = high_dim_sim[triu_indices[0], triu_indices[1]]
 
-    if not weighted:
-        return (low_dim_sim_upper - high_dim_sim_upper).pow(2).mean()
-
-    weights = 1.0 / (1.0 - high_dim_sim_upper + eps)
-    return (weights * (low_dim_sim_upper - high_dim_sim_upper).pow(2)).mean()
+    return (low_dim_sim_upper - high_dim_sim_upper).pow(2).mean()
 
 
 # --- Spearman rank losses (appendix) ---
@@ -90,7 +73,6 @@ def _import_torchsort():
 def spearmanr_differentiable(
     pred: torch.Tensor,
     target: torch.Tensor,
-    weighted: bool = False,
     **kw,
 ):
     """Differentiable Spearman correlation over all off-diagonal pairs."""
@@ -106,24 +88,6 @@ def spearmanr_differentiable(
     pred_ranks = torchsort.soft_rank(pred, **kw)
     target_ranks = torchsort.soft_rank(target, **kw)
 
-    if weighted:
-        weights = target_ranks / target_ranks.sum(dim=1, keepdim=True)
-
-        w_sum = weights.sum(dim=1, keepdim=True)
-        pred_mean = (weights * pred_ranks).sum(dim=1, keepdim=True) / w_sum
-        target_mean = (weights * target_ranks).sum(dim=1, keepdim=True) / w_sum
-
-        pred_centered = pred_ranks - pred_mean
-        target_centered = target_ranks - target_mean
-
-        cov = (weights * pred_centered * target_centered).sum(dim=1)
-        pred_var = (weights * pred_centered ** 2).sum(dim=1)
-        target_var = (weights * target_centered ** 2).sum(dim=1)
-
-        eps = 1e-8
-        correlation = cov / (torch.sqrt(pred_var * target_var) + eps)
-        return correlation.mean()
-
     pred_ranks = pred_ranks - pred_ranks.mean()
     pred_ranks = pred_ranks / pred_ranks.norm()
     target_ranks = target_ranks - target_ranks.mean()
@@ -134,7 +98,6 @@ def spearmanr_differentiable(
 def spearmanr_differentiable_local(
     pred: torch.Tensor,
     target: torch.Tensor,
-    weighted: bool = False,
     **kw,
 ) -> torch.Tensor:
     """Differentiable Spearman correlation, computed per row of the similarity matrix."""
@@ -149,23 +112,14 @@ def spearmanr_differentiable_local(
 
     target_soft_ranks = torchsort.soft_rank(target_offdiag, **kw)
 
-    if weighted:
-        weights = target_soft_ranks / target_soft_ranks.sum(dim=1, keepdim=True)
-    else:
-        weights = torch.ones_like(target_soft_ranks)
-
     pred_ranks = torchsort.soft_rank(pred_offdiag, **kw)
 
-    w_sum = weights.sum(dim=1, keepdim=True)
-    pred_mean = (weights * pred_ranks).sum(dim=1, keepdim=True) / w_sum
-    target_mean = (weights * target_soft_ranks).sum(dim=1, keepdim=True) / w_sum
+    pred_centered = pred_ranks - pred_ranks.mean(dim=1, keepdim=True)
+    target_centered = target_soft_ranks - target_soft_ranks.mean(dim=1, keepdim=True)
 
-    pred_centered = pred_ranks - pred_mean
-    target_centered = target_soft_ranks - target_mean
-
-    cov = (weights * pred_centered * target_centered).sum(dim=1)
-    pred_var = (weights * pred_centered ** 2).sum(dim=1)
-    target_var = (weights * target_centered ** 2).sum(dim=1)
+    cov = (pred_centered * target_centered).sum(dim=1)
+    pred_var = pred_centered.pow(2).sum(dim=1)
+    target_var = target_centered.pow(2).sum(dim=1)
 
     eps = 1e-8
     row_correlations = cov / (torch.sqrt(pred_var * target_var) + eps)
@@ -178,7 +132,6 @@ def compute_spearman_loss(
     high_dim_embeddings: torch.Tensor,
     local_or_global: str = "local",
     training: bool = False,
-    weighted: bool = False,
 ) -> torch.Tensor:
     """Spearman rank correlation loss between cosine similarity rankings."""
     low_dim_embeddings = torch.nn.functional.normalize(low_dim_embeddings, p=2, dim=1)
@@ -189,19 +142,14 @@ def compute_spearman_loss(
 
     with torch.set_grad_enabled(training):
         if local_or_global == "local":
-            return 1.0 - spearmanr_differentiable_local(
-                low_dim_sim, high_dim_sim, weighted=weighted
-            )
-        return 1.0 - spearmanr_differentiable(
-            low_dim_sim, high_dim_sim, weighted=weighted
-        )
+            return 1.0 - spearmanr_differentiable_local(low_dim_sim, high_dim_sim)
+        return 1.0 - spearmanr_differentiable(low_dim_sim, high_dim_sim)
 
 
 def geopres_loss(
     low_dim_embeddings: torch.Tensor,
     high_dim_embeddings: torch.Tensor,
     positional_loss_factor: float = 1.0,
-    weighted: bool = False,
     spearman: bool = False,
     spearman_local_or_global: str = "local",
     training: bool = True,
@@ -218,7 +166,6 @@ def geopres_loss(
             high_dim_embeddings=high_dim_embeddings,
             local_or_global=spearman_local_or_global,
             training=training,
-            weighted=weighted,
         )
 
     loss = torch.zeros((), device=low_dim_embeddings.device)
@@ -226,12 +173,10 @@ def geopres_loss(
         loss = loss + positional_loss_factor * compute_positional_loss(
             low_dim_embeddings=low_dim_embeddings,
             high_dim_embeddings=high_dim_embeddings,
-            weighted=weighted,
         )
     if positional_loss_factor < 1:
         loss = loss + (1 - positional_loss_factor) * compute_angular_loss(
             low_dim_embeddings=low_dim_embeddings,
             high_dim_embeddings=high_dim_embeddings,
-            weighted=weighted,
         )
     return loss

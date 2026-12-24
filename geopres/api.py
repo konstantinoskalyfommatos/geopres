@@ -435,7 +435,6 @@ class GeoPres:
             "weight_decay": weight_decay,
             "warmup_ratio": warmup_ratio,
             "positional_loss_factor": 1.0,
-            "weighted_loss": False,
             "spearman": False,
             "seed": seed,
             "num_train_embeddings": int(len(train)),
@@ -700,11 +699,10 @@ pairwise Euclidean distances between `{self.model_name}` embeddings.
 
 Backbone (frozen, not included): [{self.model_name}](https://huggingface.co/{self.model_name})
 
-Paper: [On Post-Hoc Dimensionality Reduction of Text Embeddings](https://openreview.net/forum?id=vAWo3CIzqp) (EACL 2027)
+Paper: [On Post-Hoc Dimensionality Reduction of Text Embeddings](https://arxiv.org/abs/2612.29450) (EACL 2027)
 
 - Code: [github.com/konstantinoskalyfommatos/geopres](https://github.com/konstantinoskalyfommatos/geopres)
-- Package: [pypi.org/project/geopres](https://pypi.org/project/geopres/)
-- Install: `pip install geopres`
+- Install: `pip install geopres` ([pypi.org/project/geopres](https://pypi.org/project/geopres/))
 
 ## Encode text and reduce it
 
