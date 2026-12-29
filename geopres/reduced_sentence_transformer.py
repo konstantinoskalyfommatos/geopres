@@ -69,7 +69,15 @@ class ReducedSentenceTransformer(SentenceTransformer):
             output_dim=output_dim, 
         )  
         modules = list(base_model._modules.values()) + [projection_head]
-        super().__init__(modules=modules, device=device)
+        # Rebuilding from modules would otherwise drop the backbone's saved prompts
+        # (e.g. the query instruction of Qwen3-Embedding).
+        super().__init__(
+            modules=modules,
+            device=device,
+            prompts=base_model.prompts,
+            default_prompt_name=base_model.default_prompt_name,
+            similarity_fn_name=base_model.similarity_fn_name,
+        )
         
         self.output_dim = output_dim
 
